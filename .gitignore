@@ -1,0 +1,10 @@
+# Gradle
+.gradle
+build
+
+# IDE / OS
+.idea/
+*.iml
+out/
+.vscode/
+.DS_Store

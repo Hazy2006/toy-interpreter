@@ -16,7 +16,8 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     @Override
     public V lookup(K key) throws ADTException
     {
-        if (!isDefined(key)) throw new ADTException("key " + key + " is not defined");        return map.get(key);
+        if (!isDefined(key)) throw new ADTException("key " + key + " is not defined");
+        return map.get(key);
     }
 
     @Override

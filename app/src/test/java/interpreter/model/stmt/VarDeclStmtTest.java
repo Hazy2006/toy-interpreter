@@ -11,13 +11,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import interpreter.model.type.StringType;
+import interpreter.model.value.StringValue;
 class VarDeclStmtTest {
     private PrgState state;
 
     @BeforeEach
     void setUp() throws MyException {
         state = TestStates.empty();
+    }
+    @Test
+    void stringVariableStartsEmpty() throws MyException {
+        new VarDeclStmt("s", new StringType()).execute(state);
+        assertEquals(new StringValue(""), state.getSymTable().lookup("s"));
     }
 
     @Test

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import java.util.List;
 class MyListTest {
     private IList<Integer> list;
 
@@ -27,7 +27,12 @@ class MyListTest {
         assertEquals(10, list.get(0));
         assertEquals(20, list.get(1));
     }
-
+    @Test
+    void toListKeepsTheInsertionOrder() {
+        list.add(10);
+        list.add(20);
+        assertEquals(List.of(10, 20), list.toList());
+    }
     @Test
     void getWithNegativeIndexThrows() {
         assertThrows(ADTException.class, () -> list.get(-1));

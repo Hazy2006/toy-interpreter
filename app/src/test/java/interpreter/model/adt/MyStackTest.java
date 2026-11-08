@@ -3,6 +3,7 @@ package interpreter.model.adt;
 import interpreter.exceptions.ADTException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,6 +29,13 @@ class MyStackTest {
         assertEquals(2, stack.pop());
         assertEquals(1, stack.pop());
         assertTrue(stack.isEmpty());
+    }
+
+    @Test
+    void toListStartsWithTheTop() {
+        stack.push(1);
+        stack.push(2);
+        assertEquals(List.of(2, 1), stack.toList());
     }
 
     @Test

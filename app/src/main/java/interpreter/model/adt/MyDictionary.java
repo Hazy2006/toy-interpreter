@@ -32,6 +32,17 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
+    public void remove(K key) throws ADTException {
+        if (!isDefined(key)) throw new ADTException("key " + key + " is not defined");
+        map.remove(key);
+    }
+
+    @Override
+    public Map<K, V> toMap() {
+        return Map.copyOf(map);
+    }
+
+    @Override
     public String toString() {
         return map.toString();
     }

@@ -3,6 +3,7 @@ package interpreter.model.adt;
 import interpreter.exceptions.ADTException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,6 +38,25 @@ class MyDictionaryTest {
     void lookupOfMissingKeyThrows() {
         var ex = assertThrows(ADTException.class, () -> dict.lookup("x"));
         assertEquals("key x is not defined", ex.getMessage());
+    }
+
+    @Test
+    void removeDeletesTheKey() throws ADTException {
+        dict.put("x", 5);
+        dict.remove("x");
+        assertFalse(dict.isDefined("x"));
+    }
+
+    @Test
+    void removeOfMissingKeyThrows() {
+        var ex = assertThrows(ADTException.class, () -> dict.remove("x"));
+        assertEquals("key x is not defined", ex.getMessage());
+    }
+
+    @Test
+    void toMapContainsTheEntries() {
+        dict.put("x", 5);
+        assertEquals(Map.of("x", 5), dict.toMap());
     }
 
     @Test

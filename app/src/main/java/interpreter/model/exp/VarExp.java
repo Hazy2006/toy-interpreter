@@ -5,7 +5,7 @@ import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.value.IValue;
 import interpreter.model.adt.IHeap;
-import interpreter.model.adt.MyHeap;
+
 public record VarExp(String id) implements IExp {
     @Override
     public IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException {

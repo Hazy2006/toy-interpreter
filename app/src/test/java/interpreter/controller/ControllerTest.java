@@ -14,7 +14,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import interpreter.model.type.IntType;
+import interpreter.model.type.RefType;
+import interpreter.model.value.RefValue;
+import java.util.List;
+import java.util.Map;
 class ControllerTest {
     @TempDir
     Path dir;
@@ -87,5 +91,35 @@ class ControllerTest {
         var controller = new Controller(new Repository(state, dir.resolve("log.txt").toString()), false);
         var ex = assertThrows(StatementException.class, () -> controller.oneStep(state));
         assertEquals("program state stack is empty", ex.getMessage());
+    }
+    @Test
+    void example6PrintsTheReferences() throws MyException {
+        PrgState s = run(Examples.EX6);
+        assertEquals(List.of(new RefValue(1, new IntType()), new RefValue(2, new RefType(new IntType()))),
+                s.getOut().toList());
+        assertEquals(Map.of(1, new IntValue(20), 2, new RefValue(1, new IntType())), s.getHeap().getContent());
+    }
+
+    @Test
+    void example7PrintsTwentyAndTwentyFive() throws MyException {
+        assertEquals(List.of(new IntValue(20), new IntValue(25)), run(Examples.EX7).getOut().toList());
+    }
+
+    @Test
+    void example8PrintsTwentyAndThirtyFive() throws MyException {
+        PrgState s = run(Examples.EX8);
+        assertEquals(List.of(new IntValue(20), new IntValue(35)), s.getOut().toList());
+        assertEquals(Map.of(1, new IntValue(30)), s.getHeap().getContent());
+    }
+
+    @Test
+    void example9PrintsTwentyWithTheSafeCollector() throws MyException {
+        assertEquals(List.of(new IntValue(20)), run(Examples.EX9).getOut().toList());
+    }
+
+    @Test
+    void example10CountsDown() throws MyException {
+        assertEquals(List.of(new IntValue(4), new IntValue(3), new IntValue(2), new IntValue(1), new IntValue(0)),
+                run(Examples.EX10).getOut().toList());
     }
 }

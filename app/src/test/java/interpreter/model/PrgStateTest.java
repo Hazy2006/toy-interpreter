@@ -30,4 +30,11 @@ class PrgStateTest {
         state.oneStep();                         // pops it
         assertFalse(state.isNotCompleted());
     }
+    @Test
+    void oneStepOnEmptyStackThrows() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+        state.oneStep();                         // the stack is now empty
+        var ex = assertThrows(StatementException.class, state::oneStep);
+        assertEquals("program state stack is empty", ex.getMessage());
+    }
 }

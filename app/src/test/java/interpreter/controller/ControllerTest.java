@@ -1,7 +1,6 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IntValue;
@@ -85,13 +84,7 @@ class ControllerTest {
         assertTrue(0 <= a && a < b && b < c && c < d);
     }
 
-    @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
-        PrgState state = run(Examples.EX1);
-        var controller = new Controller(new Repository(state, dir.resolve("log.txt").toString()), false);
-        var ex = assertThrows(StatementException.class, () -> controller.oneStep(state));
-        assertEquals("program state stack is empty", ex.getMessage());
-    }
+
     @Test
     void example6PrintsTheReferences() throws MyException {
         PrgState s = run(Examples.EX6);

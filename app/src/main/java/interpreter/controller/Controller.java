@@ -1,13 +1,11 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 import static interpreter.controller.GarbageCollector.getAddrFromSymTable;
 import static interpreter.controller.GarbageCollector.safeGarbageCollector;
-import java.util.Optional;
+
 public class Controller {
     private final IRepository repo;
     private final boolean displayFlag;
@@ -17,19 +15,12 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public Optional<PrgState> oneStep(PrgState state) throws MyException {
-        var stack = state.getExeStack();
-        if (stack.isEmpty()) throw new StatementException("program state stack is empty");
-        IStmt crtStmt = stack.pop();
-        return crtStmt.execute(state);
-    }
-
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
         repo.logPrgStateExec();
         display(prg);
         while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+            prg.oneStep();
             repo.logPrgStateExec();                       // before the collection
             prg.getHeap().setContent(safeGarbageCollector(
                     getAddrFromSymTable(prg.getSymTable().toMap().values()),

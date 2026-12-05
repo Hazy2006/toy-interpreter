@@ -25,7 +25,11 @@ class ControllerTest {
     private PrgState run(IStmt program) throws MyException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
-        new Controller(repo, false).allStep();   // display off
+        try {
+            new Controller(repo, false).allStep();   // display off
+        } catch (InterruptedException e) {
+            fail("the test was interrupted");
+        }
         return state;
     }
 

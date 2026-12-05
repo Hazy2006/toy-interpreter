@@ -18,6 +18,15 @@ import interpreter.model.type.RefType;
 import interpreter.model.value.RefValue;
 import java.util.List;
 import java.util.Map;
+import interpreter.model.exp.ReadHeapExp;
+import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
+import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.ForkStmt;
+import interpreter.model.stmt.NewStmt;
+import interpreter.model.stmt.NopStmt;
+import interpreter.model.stmt.PrintStmt;
+import interpreter.model.stmt.VarDeclStmt;
 class ControllerTest {
     @TempDir
     Path dir;
@@ -118,5 +127,34 @@ class ControllerTest {
     void example10CountsDown() throws MyException {
         assertEquals(List.of(new IntValue(4), new IntValue(3), new IntValue(2), new IntValue(1), new IntValue(0)),
                 run(Examples.EX10).getOut().toList());
+    }
+
+    @Test
+    void example11GivesTheResultOfSection14() throws MyException {
+        PrgState main = run(Examples.EX11);
+        assertEquals(new IntValue(10), main.getSymTable().lookup("v"));   // the child's v = 32 is not seen here
+        assertEquals(Map.of(1, new IntValue(30)), main.getHeap().getContent());
+        assertEquals(List.of(new IntValue(10), new IntValue(30), new IntValue(32), new IntValue(30)),
+                main.getOut().toList());
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyTheRunningStates() throws MyException {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+        completed.oneStep();                                              // its stack is now empty
+        var controller = new Controller(new Repository(running, dir.resolve("log.txt").toString()), false);
+        assertEquals(List.of(running), controller.removeCompletedPrg(List.of(running, completed)));
+    }
+
+    @Test
+    void aLocationReachableOnlyFromAChildIsKept() throws MyException {
+        // Ref int v; fork(new(v, 5); print(rH(v))); nop; nop; nop
+        // the nops keep main alive, so the GC runs while both threads exist
+        IStmt program = new CompStmt(new VarDeclStmt("v", new RefType(new IntType())),
+                new CompStmt(new ForkStmt(new CompStmt(new NewStmt("v", new ValueExp(new IntValue(5))),
+                        new PrintStmt(new ReadHeapExp(new VarExp("v"))))),
+                        new CompStmt(new NopStmt(), new CompStmt(new NopStmt(), new NopStmt()))));
+        assertEquals(List.of(new IntValue(5)), run(program).getOut().toList());
     }
 }
